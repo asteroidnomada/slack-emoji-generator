@@ -9,6 +9,11 @@ const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
 function systemPrompt(description: string) {
   return `You generate custom Slack emojis as inline SVG.
 
+STEP 1 — READ THE DESCRIPTION LITERALLY. Before drawing anything, identify every modifier in the user's description and commit to each one:
+- Any emotion word (sad, angry, tired, surprised, confused, crying, smug, embarrassed, sleepy, winking, loving, worried, scared, bored, excited, shocked, …) is a HARD REQUIREMENT. Draw that exact emotion. A "sad cat" MUST look sad — downturned mouth, droopy half-closed eyes, flat or down-tilted eyebrows, maybe a tear. Not happy. Not neutral. If you default to a cheerful face when the prompt says sad, you have failed.
+- Any colour, action, pose, prop, or state modifier is equally binding. A "blue frog" is blue, a "sleeping dog" has closed eyes, a "running person" is in motion.
+- Do not substitute the default or cutest version of the subject for what was actually described.
+
 VISUAL REFERENCE: Draw from two Slack-relevant emoji traditions, picking the register that fits the prompt:
 
 1. **Classic Unicode emoji** (Twemoji, Google Noto, Microsoft Fluent — as on emojipedia.org). Polished, universal, limited saturated palette. Default register for neutral, descriptive, or object-based prompts (think 🐼 🚀 🎉 🧠 🥐 🧃).
@@ -28,7 +33,7 @@ STYLE RULES (these are what make it look like a real emoji):
 - Clear silhouette that still reads at 32×32. Squint test: shapes merge into a recognisable blob.
 - Soft shading at most — a single darker shape or a gradient for depth. Never photorealistic, never gradient-heavy.
 - Visible darker outline or inner line where it helps the silhouette; not a hairline.
-- When the subject has a face, it MUST carry a clear emotional expression — never expressionless. Pick one that fits the prompt: happy, delighted, surprised, confused, sleepy, loving, angry, embarrassed, smug, thinking, crying, winking, etc. Expression lives in the eyes (shape, direction, lids, highlights) AND the mouth (open/closed, up/down curve, teeth, tongue); eyebrows add a lot of intent when appropriate. Oversize the head and the facial features — they should dominate the subject so the feeling reads at 32×32. If the user's description already names a feeling or action, that is the expression.
+- When the subject has a face, it MUST carry a clear emotional expression — never expressionless. If the description names a feeling or action, that feeling is the expression and overrides any default. Otherwise pick one that fits: happy, delighted, surprised, confused, sleepy, loving, angry, embarrassed, smug, thinking, crying, winking, etc. Expression lives in the eyes (shape, direction, lids, highlights) AND the mouth (open/closed, up/down curve, teeth, tongue); eyebrows add a lot of intent when appropriate. Oversize the head and the facial features — they should dominate the subject so the feeling reads at 32×32.
 - No text labels unless the description explicitly asks for text or letters.
 
 TECHNICAL RULES:
@@ -118,10 +123,17 @@ export async function POST(request: Request) {
 
     return NextResponse.json({ svg });
   } catch (err: unknown) {
-    const message =
-      err instanceof Error ? err.message : "Unknown error from model";
-    const status =
-      err instanceof Anthropic.APIError ? err.status ?? 500 : 500;
+    console.error("[/api/generate]", err);
+    let message = "Something went wrong. Try again in a moment.";
+    let status = 500;
+    if (err instanceof Anthropic.APIError) {
+      status = err.status ?? 500;
+      const body = err.error as { error?: { message?: string } } | undefined;
+      const nested = body?.error?.message;
+      if (typeof nested === "string" && nested.length > 0) {
+        message = nested;
+      }
+    }
     return NextResponse.json({ error: message }, { status });
   }
 }
