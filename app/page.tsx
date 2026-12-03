@@ -609,8 +609,8 @@ export default function Page() {
                     </div>
                   )}
                 </div>
-                <div className="send-caption">
-                  {activeWs ? (
+                {activeWs && (
+                  <div className="send-caption">
                     <button
                       ref={switchWsBtnRef}
                       type="button"
@@ -618,16 +618,8 @@ export default function Page() {
                     >
                       Switch workspace
                     </button>
-                  ) : (
-                    <>
-                      No workspace saved yet.{" "}
-                      <a href="#workspaces" onClick={goToWorkspaces}>
-                        Add one
-                      </a>{" "}
-                      to send emojis in one click.
-                    </>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
 
               <div className="send-caption regen-link">
