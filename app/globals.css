@@ -549,6 +549,14 @@ h1 {
   opacity: 0.5;
   cursor: not-allowed;
 }
+.dev-off {
+  font-size: 11px;
+  color: var(--label-secondary);
+}
+.dev-off a {
+  color: var(--label-secondary);
+  text-decoration: underline;
+}
 
 /* --- Status --- */
 .status {

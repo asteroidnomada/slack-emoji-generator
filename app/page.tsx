@@ -66,12 +66,11 @@ function loadSvgToImage(svgString: string): Promise<HTMLImageElement> {
   });
 }
 
-/* --- Dev/preview-only: a canned SVG so you can test downstream flows (copy,
- * download, Add to Slack) without burning Anthropic credits. Visible on
- * localhost and on Vercel preview deploys, hidden in production. --- */
-const MOCK_ENABLED =
-  typeof process !== "undefined" &&
-  process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
+/* --- Mock mode: a canned SVG so you can test downstream flows (copy,
+ * download, Add to Slack) without burning Anthropic credits. Opt in with
+ * ?mock=1 (sticky — remembered in localStorage until you visit ?mock=0).
+ * Hidden by default from anyone who doesn't know the param. --- */
+const LS_MOCK = "emoji-forge:mock";
 
 const MOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
   <polygon points="30,42 24,14 58,36" fill="#7A4AE0" stroke="#4B2B99" stroke-width="3" stroke-linejoin="round"/>
@@ -111,6 +110,7 @@ interface ConfirmState {
 
 export default function Page() {
   const [hydrated, setHydrated] = useState(false);
+  const [mockEnabled, setMockEnabled] = useState(false);
   const [view, setView] = useState<View>("generator");
   const [phase, setPhase] = useState<Phase>("empty");
   const [prompt, setPrompt] = useState("");
@@ -157,6 +157,17 @@ export default function Page() {
         ? "workspaces"
         : "generator",
     );
+    const params = new URLSearchParams(window.location.search);
+    const mockParam = params.get("mock");
+    if (mockParam === "1") {
+      lsSet(LS_MOCK, "1");
+      setMockEnabled(true);
+    } else if (mockParam === "0") {
+      lsRemove(LS_MOCK);
+      setMockEnabled(false);
+    } else {
+      setMockEnabled(lsGet(LS_MOCK) === "1");
+    }
     setHydrated(true);
   }, []);
 
@@ -496,7 +507,7 @@ export default function Page() {
               </button>
             </div>
 
-            {MOCK_ENABLED && (
+            {mockEnabled && (
               <div className="dev-row">
                 <span className="dev-badge">dev</span>
                 <button
@@ -507,6 +518,9 @@ export default function Page() {
                 >
                   Use test emoji (skip API, no credits)
                 </button>
+                <span className="dev-off">
+                  <a href="?mock=0">turn off</a>
+                </span>
               </div>
             )}
 
