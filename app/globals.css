@@ -701,14 +701,14 @@ body[data-view="workspaces"] .view-workspaces {
   width: 100%;
 }
 
-/* --- Phase visibility (generator only) --- */
-body[data-phase="loading"] .header,
-body[data-phase="loading"] .input-row,
-body[data-phase="loading"] .result,
-body[data-phase="empty"] .loading,
-body[data-phase="empty"] .result,
-body[data-phase="result"] .input-row,
-body[data-phase="result"] .loading {
+/* --- Phase visibility (generator only — scoped so Workspaces UI isn't affected) --- */
+body[data-phase="loading"] .view-generator .header,
+body[data-phase="loading"] .view-generator .input-row,
+body[data-phase="loading"] .view-generator .result,
+body[data-phase="empty"] .view-generator .loading,
+body[data-phase="empty"] .view-generator .result,
+body[data-phase="result"] .view-generator .input-row,
+body[data-phase="result"] .view-generator .loading {
   display: none !important;
 }
 
