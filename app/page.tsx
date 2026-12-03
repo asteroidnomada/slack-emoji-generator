@@ -66,6 +66,29 @@ function loadSvgToImage(svgString: string): Promise<HTMLImageElement> {
   });
 }
 
+/* --- Dev/preview-only: a canned SVG so you can test downstream flows (copy,
+ * download, Add to Slack) without burning Anthropic credits. Visible on
+ * localhost and on Vercel preview deploys, hidden in production. --- */
+const MOCK_ENABLED =
+  typeof process !== "undefined" &&
+  process.env.NEXT_PUBLIC_VERCEL_ENV !== "production";
+
+const MOCK_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <polygon points="30,42 24,14 58,36" fill="#7A4AE0" stroke="#4B2B99" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="98,42 104,14 70,36" fill="#7A4AE0" stroke="#4B2B99" stroke-width="3" stroke-linejoin="round"/>
+  <polygon points="33,38 31,22 49,34" fill="#A98DEE"/>
+  <polygon points="95,38 97,22 79,34" fill="#A98DEE"/>
+  <circle cx="64" cy="74" r="38" fill="#7A4AE0" stroke="#4B2B99" stroke-width="3"/>
+  <circle cx="50" cy="70" r="6" fill="#1A1033"/>
+  <circle cx="78" cy="70" r="6" fill="#1A1033"/>
+  <circle cx="52" cy="68" r="2" fill="#FFFFFF"/>
+  <circle cx="80" cy="68" r="2" fill="#FFFFFF"/>
+  <polygon points="64,82 60,86 68,86" fill="#FFB1D8"/>
+  <path d="M 56 92 Q 64 96 72 92" stroke="#1A1033" stroke-width="3" fill="none" stroke-linecap="round"/>
+  <rect x="2" y="2" width="38" height="14" rx="7" fill="#1A1033"/>
+  <text x="21" y="12" font-family="monospace" font-size="9" font-weight="700" fill="#FFFFFF" text-anchor="middle">TEST</text>
+</svg>`;
+
 function openInNewTab(url: string) {
   const a = document.createElement("a");
   a.href = url;
@@ -273,6 +296,22 @@ export default function Page() {
     }
   }, [prompt]);
 
+  const generateMock = useCallback(async () => {
+    setStatus({ msg: "" });
+    setPhase("loading");
+    await new Promise((r) => setTimeout(r, 400));
+    try {
+      const img = await loadSvgToImage(MOCK_SVG);
+      setImage(img);
+      setSent(false);
+      setCopied(false);
+      setPhase("result");
+    } catch {
+      setPhase("empty");
+      setStatus({ msg: "Mock SVG failed to load", kind: "warn" });
+    }
+  }, []);
+
   const generateAnother = useCallback(() => {
     if (copiedTimeoutRef.current) {
       window.clearTimeout(copiedTimeoutRef.current);
@@ -456,6 +495,20 @@ export default function Page() {
                 Generate Emoji
               </button>
             </div>
+
+            {MOCK_ENABLED && (
+              <div className="dev-row">
+                <span className="dev-badge">dev</span>
+                <button
+                  type="button"
+                  className="dev-link"
+                  onClick={generateMock}
+                  disabled={phase === "loading"}
+                >
+                  Use test emoji (skip API, no credits)
+                </button>
+              </div>
+            )}
 
             <div className="loading">
               <div className="spinner" role="status" aria-label="Loading">

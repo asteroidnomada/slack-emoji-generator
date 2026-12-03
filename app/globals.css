@@ -509,6 +509,47 @@ h1 {
   margin: 0;
 }
 
+/* --- Dev-only mock button (hidden in production) --- */
+.dev-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px 6px 6px;
+  background: rgba(217, 119, 6, 0.08);
+  border: 1px dashed rgba(217, 119, 6, 0.4);
+  border-radius: 999px;
+  margin-top: -4px;
+}
+.dev-badge {
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: white;
+  background: var(--warn);
+  padding: 4px 8px;
+  border-radius: 999px;
+}
+.dev-link {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 18px;
+  color: var(--warn);
+  font-weight: 590;
+}
+.dev-link:hover:not(:disabled) {
+  text-decoration: underline;
+}
+.dev-link:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
 /* --- Status --- */
 .status {
   font-size: 13px;
